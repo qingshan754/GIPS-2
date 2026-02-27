@@ -4,23 +4,26 @@ import numpy as np
 
 def AEchunking(doc, W):
     chunks = []
-    window = str()
+    window_list = [] 
     window_count = 0
     
     for i, word in enumerate(doc):
+       
         if window_count > W:
-            chunks.append(window)
-            window = str()
+            chunks.append("".join(window_list)) 
+            window_list = []                    
             window_count = 0
-        elif word > doc[i - window_count]:
+            
+        elif window_count > 0 and word > doc[i - window_count]:
             window_count = 0
-        window += word
+            
+        window_list.append(word) 
         window_count += 1
         
-    if len(window)!=0:
-        chunks.append(window)
+    if window_list:
+        chunks.append("".join(window_list))
+        
     return chunks
-
 def minHash(chunks, K, SEED=42):
     signature = datasketch.minhash.MinHash(num_perm=K, seed=SEED)
     for chunk in chunks:
